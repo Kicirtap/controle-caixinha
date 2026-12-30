@@ -1,31 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Controle Caixinha — Casal (5 em 5)</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Controle Caixinha (5 em 5)</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --text: #f8fafc;
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --card: #16223b;
+      --card-done: #123524;
+      --border: #273756;
+      --text: #e2e8f0;
       --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-2: #0ea5e9;
-      --border: #334155;
-      --done-bg: rgba(16, 185, 129, 0.16);
-      --done-border: #10b981;
-    }
-    body.light {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --card-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --done-bg: #dcfce7;
-      --done-border: #16a34a;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,188 +25,160 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
-      transition: background 0.25s, color 0.25s;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      justify-content: space-between; align-items: center;
-      margin-bottom: 14px;
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
     }
-    h1 { margin: 0; font-size: 1.4rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, select, input {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button:hover { border-color: var(--accent); }
-    .profiles-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab {
-      padding: 8px 14px;
-      border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
     }
     .tab.active {
       background: var(--accent);
-      color: #fff;
+      color: #06121f;
       border-color: var(--accent);
-    }
-    .sync-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    .sync-row {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
-    }
-    .sync-row input {
-      flex: 1 1 220px;
-      cursor: text;
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
       margin-bottom: 14px;
     }
     .stat {
-      background: var(--card);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 12px;
     }
-    .stat .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-    .progress-wrap {
-      background: var(--card);
+    .stat .k { color: var(--muted); font-size: 0.8rem; }
+    .stat .v { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .sync-box {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 220px auto auto;
+      gap: 8px;
+      align-items: center;
     }
-    .progress-bar {
-      width: 100%; height: 14px;
-      background: var(--card-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
+    @media (max-width: 760px) {
+      .sync-box { grid-template-columns: 1fr; }
     }
-    .progress-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      transition: width 0.35s ease;
+    input, button {
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      font-size: 0.92rem;
     }
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 14px; align-items: center;
+    input {
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--ok);
+      color: #052010;
+      border-color: var(--ok);
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .tile {
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 10px;
+      border-radius: 10px;
+      padding: 12px 8px;
       text-align: center;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.08s ease;
     }
-    .tile:active { transform: scale(0.95); }
-    .tile.done {
-      background: var(--done-bg);
-      border-color: var(--done-border);
+    .card:active { transform: scale(0.97); }
+    .card.done {
+      background: var(--card-done);
+      border-color: var(--ok);
     }
-    .tile .amt { font-weight: 700; font-size: 1.05rem; }
-    .tile .status { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-    .tile.done .status { color: var(--accent); font-weight: 600; }
+    .card .val { font-weight: 700; font-size: 1rem; }
+    .card .st { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .card.done .st { color: #86efac; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-      background: var(--accent); color: #fff; font-weight: 600;
-      padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
-      transition: opacity 0.25s, transform 0.25s;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="wrap">
+    <div class="top">
       <div>
-        <h1>Controle Caixinha</h1>
-        <div class="sub" id="subtitle">5 em 5 (R$ 6.890,00 cada) • Controle separado para você e sua esposa</div>
+        <h1>Controle Caixinha (5 em 5)</h1>
+        <div class="sub" id="syncStatus">Sincronização local pronta</div>
       </div>
-      <div class="actions">
-        <button id="btnTheme">Tema</button>
-        <button id="btnExport">Exportar JSON</button>
-        <button id="btnImport">Importar JSON</button>
-        <input type="file" id="fileInput" accept="application/json" hidden />
-        <button id="btnReset">Resetar perfil</button>
+      <div class="tabs">
+        <button class="tab" id="tab-eu" onclick="switchProfile('eu')">Patrick</button>
+        <button class="tab" id="tab-esposa" onclick="switchProfile('esposa')">Marcelly</button>
       </div>
-    </header>
+    </div>
 
-    <section class="profiles-bar" id="tabsBar"></section>
+    <div class="stats">
+      <div class="stat"><div class="k">Perfil ativo</div><div class="v" id="statProfile">-</div></div>
+      <div class="stat"><div class="k">Cards marcados</div><div class="v" id="statCount">0 / 52</div></div>
+      <div class="stat"><div class="k">Total guardado</div><div class="v" id="statTotal">R$ 0</div></div>
+      <div class="stat"><div class="k">Meta total</div><div class="v" id="statGoal">R$ 6.890</div></div>
+    </div>
 
-    <section class="sync-box">
-      <strong style="color:var(--text)">Sincronização gratuita na nuvem (opcional — Firebase Realtime Database)</strong>
-      <div>Sem preencher, cada celular salva localmente no navegador. Com a URL + código da família, o celular de vocês dois sincroniza os dois perfis.</div>
-      <div class="sync-row">
-        <input type="url" id="dbUrlInput" placeholder="URL do banco (ex: https://SEU-PROJETO.firebaseio.com)" />
-        <input type="text" id="roomInput" placeholder="Código da caixinha (ex: familia-5em5)" />
-        <button id="btnSaveSync">Conectar e sincronizar</button>
-        <button id="btnPullSync">Atualizar agora</button>
-      </div>
-    </section>
+    <div class="sync-box">
+      <input id="dbUrlInput" placeholder="https://controle-caixinha-casa-default-rtdb.firebaseio.com" />
+      <input id="roomInput" placeholder="Código da sala (ex: familia-5em5)" />
+      <button class="primary" onclick="connectSync()">Conectar e sincronizar</button>
+      <button onclick="pullCloud(true)">Atualizar agora</button>
+    </div>
 
-    <section class="stats">
-      <div class="stat"><div class="label">Total da Meta</div><div class="val" id="metaVal">R$ 6.890,00</div></div>
-      <div class="stat"><div class="label">Total Guardado</div><div class="val" id="savedVal" style="color:var(--accent)">R$ 0,00</div></div>
-      <div class="stat"><div class="label">Falta Guardar</div><div class="val" id="leftVal">R$ 6.890,00</div></div>
-      <div class="stat"><div class="label">Marcados</div><div class="val" id="countVal">0 / 52</div></div>
-    </section>
+    <div class="grid" id="grid"></div>
 
-    <section class="progress-wrap">
-      <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
-        <span>Progresso do perfil</span>
-        <strong id="pctVal">0,0%</strong>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-    </section>
-
-    <section class="toolbar">
-      <select id="filterSelect">
-        <option value="all">Todos (52)</option>
-        <option value="pending">Pendentes</option>
-        <option value="done">Concluídos</option>
-      </select>
-      <input type="number" id="searchInput" placeholder="Buscar valor (ex: 50)" min="5" step="5" />
-      <button id="btnSuggest">Sugerir valor</button>
-    </section>
-
-    <main class="grid" id="grid"></main>
+    <div class="actions">
+      <button onclick="exportJson()">Exportar JSON</button>
+      <button onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJson(event)" />
+      <button onclick="resetProfile()">Resetar perfil ativo</button>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -225,241 +188,29 @@
     const SYNC_CFG_KEY = "controle_caixinha_sync_v1";
     const values = Array.from({ length: 52 }, (_, i) => (i + 1) * 5);
 
-    const defaultState = {
-      activeProfile: "eu",
-      profiles: {
-        eu: { name: "Minha caixinha (5 em 5)", done: [] },
-        esposa: { name: "Caixinha da esposa (5 em 5)", done: [] }
-      }
+    const DEFAULT_SYNC_CFG = {
+      dbUrl: "https://controle-caixinha-casa-default-rtdb.firebaseio.com",
+      room: "familia-5em5"
     };
 
-    let state = loadState();
-    let syncCfg = loadSyncCfg();
-    const fmt = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const defaultState = {
+      activeProfile: "eu",
+      updatedAt: 0,
+      profiles: {
+        eu: { name: "Patrick", done: [] },
+        esposa: { name: "Marcelly", done: [] }
+      }
+    };
 
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (raw && raw.profiles && raw.profiles.eu && raw.profiles.esposa) return raw;
-      } catch {}
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-
-    function loadSyncCfg() {
-      try {
-        return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || { dbUrl: "", room: "" };
-      } catch {
-        return { dbUrl: "", room: "" };
-      }
-    }
-
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getSyncEndpoint() {
-      const base = (syncCfg.dbUrl || "").trim().replace(/\/+$/, "");
-      const room = (syncCfg.room || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-      if (!base || !room) return null;
-      return `${base}/caixinhas/${room}.json`;
-    }
-
-    async function pushCloud() {
-      const url = getSyncEndpoint();
-      if (!url) return;
-      try {
-        await fetch(url, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ profiles: state.profiles, updatedAt: Date.now() })
-        });
-      } catch {}
-    }
-
-    async function pullCloud(notify = false) {
-      const url = getSyncEndpoint();
-      if (!url) {
-        if (notify) showToast("Preencha URL e código para sincronizar");
-        return;
-      }
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (data && data.profiles && data.profiles.eu && data.profiles.esposa) {
-          state.profiles = data.profiles;
-          saveLocal();
-          renderAll();
-          if (notify) showToast("Sincronizado com a nuvem!");
+        if (raw && raw.profiles && raw.profiles.eu && raw.profiles.esposa) {
+          raw.profiles.eu.name = "Patrick";
+          raw.profiles.esposa.name = "Marcelly";
+          raw.profiles.eu.done = Array.isArray(raw.profiles.eu.done) ? raw.profiles.eu.done : [];
+          raw.profiles.esposa.done = Array.isArray(raw.profiles.esposa.done) ? raw.profiles.esposa.done : [];
+          return raw;
         }
-      } catch {
-        if (notify) showToast("Falha ao conectar na nuvem");
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1800);
-    }
-
-    function getActiveProfile() {
-      return state.profiles[state.activeProfile] || state.profiles.eu;
-    }
-
-    function renderTabs() {
-      const bar = document.getElementById("tabsBar");
-      bar.innerHTML = "";
-      [["eu", "Minha caixinha"], ["esposa", "Caixinha da esposa"]].forEach(([key, label]) => {
-        const btn = document.createElement("button");
-        btn.className = "tab" + (state.activeProfile === key ? " active" : "");
-        btn.textContent = label;
-        btn.onclick = () => {
-          state.activeProfile = key;
-          saveLocal();
-          renderAll();
-        };
-        bar.appendChild(btn);
-      });
-    }
-
-    function updateStats(profile) {
-      const doneSet = new Set(profile.done);
-      const total = values.reduce((a, b) => a + b, 0);
-      const saved = values.filter(v => doneSet.has(v)).reduce((a, b) => a + b, 0);
-      const left = total - saved;
-      const pct = (saved / total) * 100;
-
-      document.getElementById("subtitle").textContent =
-        `${profile.name} • Meta R$ 6.890,00 • Controle separado`;
-      document.getElementById("metaVal").textContent = fmt(total);
-      document.getElementById("savedVal").textContent = fmt(saved);
-      document.getElementById("leftVal").textContent = fmt(left);
-      document.getElementById("countVal").textContent = `${doneSet.size} / 52`;
-      document.getElementById("pctVal").textContent = `${pct.toFixed(1).replace(".", ",")}%`;
-      document.getElementById("progressFill").style.width = `${pct}%`;
-    }
-
-    function renderGrid(profile) {
-      const doneSet = new Set(profile.done);
-      const filter = document.getElementById("filterSelect").value;
-      const q = document.getElementById("searchInput").value.trim();
-      const grid = document.getElementById("grid");
-      grid.innerHTML = "";
-
-      values.forEach((v) => {
-        const isDone = doneSet.has(v);
-        if (filter === "pending" && isDone) return;
-        if (filter === "done" && !isDone) return;
-        if (q && !String(v).includes(q)) return;
-
-        const tile = document.createElement("div");
-        tile.className = "tile" + (isDone ? " done" : "");
-        tile.innerHTML = `<div class="amt">${fmt(v)}</div><div class="status">${isDone ? "✓ Feito" : "Marcar"}</div>`;
-        tile.onclick = async () => {
-          if (doneSet.has(v)) {
-            doneSet.delete(v);
-            showToast(`Desmarcado ${fmt(v)}`);
-          } else {
-            doneSet.add(v);
-            showToast(`Guardado ${fmt(v)}!`);
-          }
-          profile.done = [...doneSet];
-          saveLocal();
-          renderAll();
-          await pushCloud();
-        };
-        grid.appendChild(tile);
-      });
-    }
-
-    function renderAll() {
-      const profile = getActiveProfile();
-      renderTabs();
-      updateStats(profile);
-      renderGrid(profile);
-    }
-
-    document.getElementById("dbUrlInput").value = syncCfg.dbUrl || "";
-    document.getElementById("roomInput").value = syncCfg.room || "";
-
-    document.getElementById("btnSaveSync").onclick = async () => {
-      syncCfg = {
-        dbUrl: document.getElementById("dbUrlInput").value.trim(),
-        room: document.getElementById("roomInput").value.trim()
-      };
-      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
-      await pullCloud(false);
-      await pushCloud();
-      showToast("Configuração de sincronização salva");
-    };
-
-    document.getElementById("btnPullSync").onclick = () => pullCloud(true);
-    document.getElementById("filterSelect").onchange = () => renderGrid(getActiveProfile());
-    document.getElementById("searchInput").oninput = () => renderGrid(getActiveProfile());
-
-    document.getElementById("btnSuggest").onclick = () => {
-      const doneSet = new Set(getActiveProfile().done);
-      const pending = values.filter(v => !doneSet.has(v));
-      if (!pending.length) return showToast("Caixinha 100% concluída!");
-      const pick = pending[Math.floor(Math.random() * pending.length)];
-      showToast(`Sugestão de hoje: ${fmt(pick)}`);
-    };
-
-    document.getElementById("btnTheme").onclick = () => document.body.classList.toggle("light");
-
-    document.getElementById("btnExport").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "backup-caixinha-casal.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup exportado!");
-    };
-
-    document.getElementById("btnImport").onclick = () => document.getElementById("fileInput").click();
-    document.getElementById("fileInput").onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.profiles && parsed.profiles.eu && parsed.profiles.esposa) {
-            state = parsed;
-            saveLocal();
-            renderAll();
-            await pushCloud();
-            showToast("Backup restaurado!");
-          } else {
-            showToast("Arquivo JSON inválido");
-          }
-        } catch {
-          showToast("Arquivo JSON inválido");
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    document.getElementById("btnReset").onclick = async () => {
-      const profile = getActiveProfile();
-      if (confirm(`Limpar todas as marcações de "${profile.name}"?`)) {
-        profile.done = [];
-        saveLocal();
-        renderAll();
-        await pushCloud();
-        showToast("Perfil resetado");
-      }
-    };
-
-    renderAll();
-    if (getSyncEndpoint()) {
-      pullCloud(false);
-      setInterval(() => pullCloud(false), 15000);
-    }
-  </script>
-</body>
-</html>
+      } catch {}
+      return JSON
