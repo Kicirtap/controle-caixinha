@@ -213,4 +213,204 @@
           return raw;
         }
       } catch {}
-      return JSON
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function loadSyncCfg() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || {};
+        return { ...DEFAULT_SYNC_CFG, ...parsed };
+      } catch {
+        return { ...DEFAULT_SYNC_CFG };
+      }
+    }
+
+    let state = loadState();
+    let syncCfg = loadSyncCfg();
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function saveSyncCfg() {
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+    }
+
+    const params = new URLSearchParams(location.search);
+    const profileParam = params.get("perfil");
+    if (profileParam === "eu" || profileParam === "esposa") {
+      state.activeProfile = profileParam;
+      saveLocal();
+    }
+
+    function getSyncEndpoint() {
+      const base = (syncCfg.dbUrl || "").trim().replace(/\/+$/, "");
+      const room = (syncCfg.room || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!base || !room) return null;
+      return `${base}/caixinhas/${room}.json`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatBRL(n) {
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+    }
+
+    function switchProfile(profile) {
+      state.activeProfile = profile;
+      saveLocal();
+      render();
+    }
+
+    async function toggleValue(val) {
+      const prof = state.profiles[state.activeProfile];
+      const set = new Set(prof.done);
+      if (set.has(val)) set.delete(val);
+      else set.add(val);
+      prof.done = Array.from(set).sort((a, b) => a - b);
+      state.updatedAt = Date.now();
+      saveLocal();
+      render();
+      await pushCloud();
+    }
+
+    function render() {
+      const active = state.activeProfile;
+      const prof = state.profiles[active];
+      const doneSet = new Set(prof.done);
+      const total = prof.done.reduce((acc, v) => acc + Number(v || 0), 0);
+      const goal = values.reduce((acc, v) => acc + v, 0);
+
+      document.getElementById("tab-eu").classList.toggle("active", active === "eu");
+      document.getElementById("tab-esposa").classList.toggle("active", active === "esposa");
+      document.getElementById("statProfile").textContent = prof.name;
+      document.getElementById("statCount").textContent = `${doneSet.size} / ${values.length}`;
+      document.getElementById("statTotal").textContent = formatBRL(total);
+      document.getElementById("statGoal").textContent = formatBRL(goal);
+
+      document.getElementById("dbUrlInput").value = syncCfg.dbUrl || "";
+      document.getElementById("roomInput").value = syncCfg.room || "";
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      for (const val of values) {
+        const done = doneSet.has(val);
+        const btn = document.createElement("div");
+        btn.className = `card ${done ? "done" : ""}`;
+        btn.innerHTML = `<div class="val">R$ ${val}</div><div class="st">${done ? "Guardado" : "Pendente"}</div>`;
+        btn.onclick = () => toggleValue(val);
+        grid.appendChild(btn);
+      }
+    }
+
+    async function connectSync() {
+      syncCfg.dbUrl = document.getElementById("dbUrlInput").value.trim();
+      syncCfg.room = document.getElementById("roomInput").value.trim() || "familia-5em5";
+      saveSyncCfg();
+      await pullCloud(true);
+    }
+
+    async function pushCloud() {
+      const url = getSyncEndpoint();
+      if (!url) return;
+      try {
+        const payload = {
+          updatedAt: state.updatedAt || Date.now(),
+          profiles: {
+            eu: { name: "Patrick", done: state.profiles.eu.done || [] },
+            esposa: { name: "Marcelly", done: state.profiles.esposa.done || [] }
+          }
+        };
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        document.getElementById("syncStatus").textContent = `Sincronizado com Firebase (${syncCfg.room})`;
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = `Falha ao enviar: ${err.message}`;
+      }
+    }
+
+    async function pullCloud(showMsg = false) {
+      const url = getSyncEndpoint();
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.profiles) {
+          if (data.profiles.eu) {
+            state.profiles.eu.done = Array.isArray(data.profiles.eu.done) ? data.profiles.eu.done : [];
+          }
+          if (data.profiles.esposa) {
+            state.profiles.esposa.done = Array.isArray(data.profiles.esposa.done) ? data.profiles.esposa.done : [];
+          }
+          state.updatedAt = data.updatedAt || Date.now();
+          saveLocal();
+          render();
+          document.getElementById("syncStatus").textContent = `Atualizado via Firebase (${syncCfg.room})`;
+          if (showMsg) showToast("Dados sincronizados!");
+        } else {
+          await pushCloud();
+          if (showMsg) showToast("Sala inicializada no Firebase!");
+        }
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = `Erro ao ler nuvem: ${err.message}`;
+        if (showMsg) showToast("Erro na sincronização");
+      }
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `caixinha-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Backup JSON exportado");
+    }
+
+    async function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data.profiles?.eu || !data.profiles?.esposa) throw new Error("JSON inválido");
+        state.profiles.eu.done = Array.isArray(data.profiles.eu.done) ? data.profiles.eu.done : [];
+        state.profiles.esposa.done = Array.isArray(data.profiles.esposa.done) ? data.profiles.esposa.done : [];
+        state.updatedAt = Date.now();
+        saveLocal();
+        render();
+        await pushCloud();
+        showToast("JSON importado e enviado");
+      } catch {
+        showToast("Arquivo JSON inválido");
+      }
+      e.target.value = "";
+    }
+
+    async function resetProfile() {
+      const active = state.activeProfile;
+      if (!confirm(`Limpar os cards marcados de ${state.profiles[active].name}?`)) return;
+      state.profiles[active].done = [];
+      state.updatedAt = Date.now();
+      saveLocal();
+      render();
+      await pushCloud();
+      showToast("Perfil resetado");
+    }
+
+    render();
+    pullCloud(false);
+    setInterval(() => pullCloud(false), 15000);
+  </script>
+</body>
+</html>
